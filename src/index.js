@@ -5,8 +5,10 @@ import { exitWithAuthError, isAuthError } from './auth-error.js';
 
 const DEFAULT_URL = 'https://mcp.formswrite.com/mcp';
 const PACKAGE_VERSION = '0.1.0';
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 
 const log = (msg) => process.stderr.write(`[formswrite-mcp] ${msg}\n`);
+const safeUrl = (u) => `${u.origin}${u.pathname}`;
 
 function readConfig() {
   const token = process.env.FORMSWRITE_API_TOKEN;
@@ -21,7 +23,16 @@ function readConfig() {
     url = new URL(urlString);
   } catch {
     process.stderr.write(
-      `[formswrite-mcp] Invalid FORMSWRITE_MCP_URL: ${urlString}\n`
+      `[formswrite-mcp] Invalid FORMSWRITE_MCP_URL: not a valid URL\n`
+    );
+    process.exit(1);
+  }
+
+  const isHttps = url.protocol === 'https:';
+  const isLocalHttp = url.protocol === 'http:' && LOCAL_HOSTS.has(url.hostname);
+  if (!isHttps && !isLocalHttp) {
+    process.stderr.write(
+      `[formswrite-mcp] Refusing to connect: FORMSWRITE_MCP_URL must use https:// (or http:// for localhost). Got protocol "${url.protocol}".\n`
     );
     process.exit(1);
   }
@@ -92,12 +103,12 @@ async function main() {
     if (isAuthError(err)) {
       exitWithAuthError({ kind: 'invalid_token', cause: err });
     }
-    log(`failed to connect to ${url.href}: ${err.message}`);
+    log(`failed to connect to ${safeUrl(url)}: ${err.message}`);
     process.exit(1);
   }
 
   await local.start();
-  log(`connected to ${url.href}`);
+  log(`connected to ${safeUrl(url)}`);
 }
 
 main().catch((err) => {

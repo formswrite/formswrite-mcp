@@ -22,7 +22,39 @@ export function exitWithAuthError({ kind, cause }) {
 }
 
 export function buildAuthErrorMessage({ kind, cause, dashboardUrl }) {
-  throw new Error(
-    'buildAuthErrorMessage is not implemented. See src/auth-error.js — fill in the user-facing messages for each kind.'
-  );
+  const header = '[formswrite-mcp] Authentication failed.';
+  const footer = [
+    '',
+    `Generate or rotate a token: ${dashboardUrl}`,
+    'Then set FORMSWRITE_API_TOKEN in your MCP client config and restart it.',
+  ];
+
+  if (kind === 'missing_token') {
+    return [
+      header,
+      '',
+      'FORMSWRITE_API_TOKEN is not set.',
+      'Add it to the "env" block of your MCP client config:',
+      '',
+      '  "env": { "FORMSWRITE_API_TOKEN": "fw_..." }',
+      ...footer,
+    ];
+  }
+
+  if (kind === 'invalid_token') {
+    return [
+      header,
+      '',
+      'The server rejected your token (401/403). It may be invalid, expired,',
+      'or for a different environment.',
+      ...footer,
+    ];
+  }
+
+  return [
+    header,
+    '',
+    `Unexpected auth error${cause ? `: ${cause.message}` : ''}.`,
+    ...footer,
+  ];
 }

@@ -8,6 +8,7 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment: npm
     permissions:
       contents: read
       id-token: write
@@ -28,7 +29,9 @@ jobs:
             exit 1
           fi
 
-      - run: npm install --no-package-lock
+      - run: npm ci
+
+      - run: npm audit --omit=dev --audit-level=high
 
       - run: npm publish --provenance --access public
         env:
