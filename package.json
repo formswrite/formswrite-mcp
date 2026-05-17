@@ -1,0 +1,47 @@
+{
+  "name": "@formswrite/mcp",
+  "version": "0.1.0",
+  "description": "Connect Claude Desktop, Cursor, and other MCP clients to the Formswrite API — convert documents to Google Forms, edit questions, and manage forms from your LLM.",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "formswrite-mcp": "src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "formswrite",
+    "google-forms",
+    "claude",
+    "cursor",
+    "ai",
+    "llm-tools"
+  ],
+  "author": "Formswrite",
+  "license": "MIT",
+  "homepage": "https://github.com/formswrite/formswrite-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/formswrite/formswrite-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/formswrite/formswrite-mcp/issues"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
